@@ -10,3 +10,12 @@ MVP для IT Challenge №2 «Product Battle».
 - `profiles.js` — «Мои анкеты»: сохранить, выбрать готовую, создать новую, удалить; скачать анкету в файл и загрузить на другом устройстве.
 
 Вакансии со временем закрываются: перед откликом проверяйте ссылку.
+
+## Кабинет: вход, работодатели, работники, админ (Supabase)
+
+- `kabinet.js` — вход и регистрация, кабинет работника (отклики), работодателя (вакансии и отклики), админка.
+- В Supabase → SQL Editor выполни `supabase/schema.sql`. Скрипт создаёт таблицы и правила доступа и добавляет профили для существующих пользователей Auth.
+- В `supabase-config.js` укажи Project URL и публичный ключ `publishable` или `anon`. Ключи `secret` и `service_role` предназначены для сервера.
+- В Supabase → Authentication → URL Configuration укажи адрес сайта в Site URL и добавь в Redirect URLs адрес страницы с параметром `?auth-confirm=1`. Для локального запуска это `http://127.0.0.1:8000/?auth-confirm=1`.
+- Зарегистрируй свой аккаунт через «Войти» и подтверди почту. В SQL Editor выдай ему роль: `update public.profiles set role = 'admin', blocked = false where id = (select id from auth.users where lower(email) = lower('ТВОЯ_ПОЧТА') and email_confirmed_at is not null) returning id, email, role;`
+- После обновления страницы в кабинете администратора появится ссылка «Админка платформы» (`#admin`).
