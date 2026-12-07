@@ -319,6 +319,7 @@ main:has(.panel.wide:not([hidden])) { max-width: var(--shell); }
   border: 1px solid var(--line); border-radius: 23px; overflow: clip;
   text-decoration: none; color: var(--text); background: var(--surface); box-shadow: var(--shadow);
   transition: border-color 160ms, transform 190ms var(--ease-ui);
+  -webkit-tap-highlight-color: transparent;
 }
 .feature-media { display: block; overflow: hidden; height: clamp(148px, 14vw, 190px); }
 .feature img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -328,7 +329,15 @@ main:has(.panel.wide:not([hidden])) { max-width: var(--shell); }
 .more-link { display: inline-flex; align-items: center; gap: 6px; width: fit-content; color: var(--accent); font-weight: 700; font-size: var(--fs-sm); margin-top: 6px; }
 .more-link::after { content: "→"; transition: transform 180ms var(--ease-ui); }
 .feature:focus-visible .more-link { text-decoration: underline; text-underline-offset: 3px; }
+.feature:active { border-color: var(--accent); }
 .credits { font-size: var(--fs-xs); color: var(--muted); margin: 0; }
+
+.feature-stack {
+  position: fixed; inset: 0; z-index: 24;
+  overflow: hidden; pointer-events: none;
+}
+.feature-stack img { position: absolute; top: 0; left: 0; max-width: none; transform-origin: 0 0; }
+[data-card-stack-source] { visibility: hidden; }
 
 .banner {
   display: flex; flex-direction: column; justify-content: end;

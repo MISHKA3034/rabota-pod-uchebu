@@ -219,7 +219,7 @@ details.exact { margin-top: var(--s4); border-top: 1px solid var(--line); paddin
   #resume { position: absolute; left: 0; top: 0; border: 0; box-shadow: none; background: none; padding: 0; max-width: none; font: 10pt/1.4 Calibri, Carlito, Arial, sans-serif; }
 }
 </style>
-<link rel="stylesheet" href="site-design.css">
+<link rel="stylesheet" href="site-design.css?v=card-stack">
 </head>
 <body>
 <header class="appbar">
@@ -337,9 +337,9 @@ details.exact { margin-top: var(--s4); border-top: 1px solid var(--line); paddin
 
   <!-- ===== Подбор ===== -->
   <div class="panel" id="tab-podbor" data-panel="podbor" hidden>
-    <div class="banner" style="--img:url('img/study.jpg')">
+    <div class="banner" style="--img:url('img/barista.jpg')">
       <p class="eyebrow">Подбор работы</p>
-      <h2>Расскажи, когда ты свободен</h2>
+      <h2 tabindex="-1">Расскажи, когда ты свободен</h2>
       <p>2 шага — и список вакансий под твоё расписание готов.</p>
     </div>
     <section id="step1">
@@ -450,7 +450,7 @@ details.exact { margin-top: var(--s4); border-top: 1px solid var(--line); paddin
   <div class="panel" id="tab-rezume" data-panel="rezume" hidden>
     <div class="banner" style="--img:url('img/resume.jpg')">
       <p class="eyebrow">Резюме</p>
-      <h2>Резюме за минуту</h2>
+      <h2 tabindex="-1">Резюме за минуту</h2>
       <p>Строгое резюме в деловом стиле: шапка, профиль, проекты, образование, навыки, языки. Навыки возьмём из «Подбора».</p>
     </div>
     <section>
@@ -499,7 +499,7 @@ details.exact { margin-top: var(--s4); border-top: 1px solid var(--line); paddin
   <div class="panel" id="tab-stazhirovki" data-panel="stazhirovki" hidden>
     <div class="banner" style="--img:url('img/team.jpg')">
       <p class="eyebrow">Стажировки и практика</p>
-      <h2>Куда тебя возьмут</h2>
+      <h2 tabindex="-1">Куда тебя возьмут</h2>
       <p>8 программ компаний Беларуси, проверены 15.11.2026. Проверим условия, составим письмо и напомним о сроках.</p>
     </div>
     <section id="interns">
@@ -571,6 +571,7 @@ details.exact { margin-top: var(--s4); border-top: 1px solid var(--line); paddin
 </div>
 
 <script src="vacancies-extra.js"></script>
+<script src="card-stack.js"></script>
 <script>
 // ---- Справочники ----
 const SLOTS = [
@@ -1485,14 +1486,21 @@ function showTab(tab, scrollTo) {
   // резюме подтягивает навыки, отмеченные во вкладке «Подбор»
   if (tab === 'rezume' && !document.getElementById('resumeBox').hidden && document.getElementById('name').value.trim()) renderResume();
 }
-function go(tab) {
+function go(tab, { feature, animate } = {}) {
+  window.cancelCardStack?.();
   if (!TABS.includes(tab)) tab = 'home';
   if (tab === curTab) { document.documentElement.scrollTop = 0; return; }
-  if (location.hash !== '#' + tab) { try { history.pushState({ tab }, '', '#' + tab); } catch (e) {} }
-  showTab(tab, 0);
+  const banner = feature && document.querySelector(`[data-panel="${tab}"] > .banner`);
+  function open() {
+    if (location.hash !== '#' + tab) { try { history.pushState({ tab }, '', '#' + tab); } catch (e) {} }
+    showTab(tab, 0);
+    banner?.querySelector('h2').focus({ preventScroll: true });
+  }
+  if (!banner || !animate || !window.playCardStack?.(feature, banner, open)) open();
 }
 // «Назад» / «Вперёд» в браузере и ручная правка адреса
 function fromAddress() {
+  window.cancelCardStack?.();
   let tab = location.hash.slice(1);
   if (!TABS.includes(tab)) tab = new URLSearchParams(location.search).has('auth-confirm') ? 'kabinet' : 'home';
   if (tab !== curTab) showTab(tab, tabScroll[tab]);
@@ -1504,7 +1512,11 @@ document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]');
   if (!a) return;
   const t = a.getAttribute('href').slice(1);
-  if (TABS.includes(t)) { e.preventDefault(); go(t); }
+  if (TABS.includes(t)) {
+    e.preventDefault();
+    const feature = a.matches('.features > .feature') ? a : null;
+    go(t, { feature, animate: e.detail > 0 });
+  }
 });
 // первая загрузка: открываем вкладку из адреса, без лишней записи в истории
 (function () {
