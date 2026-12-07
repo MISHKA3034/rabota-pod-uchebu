@@ -34,8 +34,12 @@ function applyForm(st) {
   updateTimeHint();
   clearNeedTime();
   document.getElementById('results').hidden = true;
+  document.getElementById('noSearch').hidden = false;
+  document.getElementById('tabCount').hidden = true;
   document.getElementById('resumeBox').hidden = true;
   document.getElementById('internList').innerHTML = '';
+  document.querySelectorAll('.quick-search').forEach(syncQuickMatch);
+  if (curTab === 'vakansii' && readStudent().slots.size) showVacancies(false);
   updateFindCount();
 }
 

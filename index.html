@@ -5,11 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Работа под учёбу</title>
 <meta name="description" content="Подработка и стажировки для студентов Беларуси с учётом расписания занятий.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%229%22 fill=%22%23DDF592%22/%3E%3Cpath d=%22M8 22h16M10 18h12M13 14h6M16 7v3M8 10l2 2m14-2-2 2%22 fill=%22none%22 stroke=%22%23233721%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2216%22 fill=%22%23142820%22/%3E%3Cpath d=%22M8 22h16M10 18h12M13 14h6M16 7v3M8 10l2 2m14-2-2 2%22 fill=%22none%22 stroke=%22%23E2F890%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="site-design.css">
 <style>
 /* ---- база ---- */
 * { box-sizing: border-box; }
@@ -188,7 +187,6 @@ details.exact { margin-top: var(--s4); border-top: 1px solid var(--line); paddin
 .auth { max-width: 520px; width: 100%; margin-inline: auto; }
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--surface-2); border-radius: var(--r-md); }
 .seg button { min-height: 40px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--muted); font: inherit; font-weight: 650; cursor: pointer; }
-.seg button[aria-selected="true"] { background: var(--surface); color: var(--accent); box-shadow: var(--shadow); }
 .who { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
 .who legend { padding: 0; }
 @media (max-width: 420px) { .who { grid-template-columns: 1fr; } }
@@ -221,6 +219,7 @@ details.exact { margin-top: var(--s4); border-top: 1px solid var(--line); paddin
   #resume { position: absolute; left: 0; top: 0; border: 0; box-shadow: none; background: none; padding: 0; max-width: none; font: 10pt/1.4 Calibri, Carlito, Arial, sans-serif; }
 }
 </style>
+<link rel="stylesheet" href="site-design.css">
 </head>
 <body>
 <header class="appbar">
@@ -239,7 +238,7 @@ details.exact { margin-top: var(--s4); border-top: 1px solid var(--line); paddin
     </nav>
     <div class="appbar-acts">
       <button type="button" class="btn btn-ghost" id="profToggle" aria-expanded="false" aria-controls="profiles">Мои анкеты ▾</button>
-      <button type="button" class="btn btn-primary" id="authBtn">Войти</button>
+      <a href="#kabinet" class="btn btn-primary" id="authBtn">Войти</a>
     </div>
   </div>
 </header>
@@ -271,50 +270,64 @@ details.exact { margin-top: var(--s4); border-top: 1px solid var(--line); paddin
 
   <!-- ===== Главная ===== -->
   <div class="panel wide" id="tab-home" data-panel="home">
-    <div class="home-entry">
-      <div class="hero">
-        <div class="hero-media" aria-hidden="true">
-          <img class="hero-photo" src="img/campus-hero.webp" alt="" width="1536" height="1024" fetchpriority="high">
-        </div>
-        <div class="hero-text">
-          <p class="hero-location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>Для студентов Беларуси</p>
-          <h1 class="hero-title">Подработка <span>в твоём ритме</span></h1>
-          <p class="hero-sub">Найди работу без опыта на вечер, выходные или часы между парами.</p>
-        </div>
+    <div class="hero">
+      <div class="hero-text">
+        <p class="hero-location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>Для студентов Беларуси</p>
+        <h1 class="hero-title">Подработка <span>между парами.</span></h1>
+        <p class="hero-sub">Укажи, где и когда тебе удобно работать. Найдём вакансии без опыта под твоё расписание.</p>
+        <div data-quick-mount></div>
       </div>
-
-      <form class="quick-search" id="quickSearch" aria-label="Быстрый поиск вакансий">
-        <label class="quick-field" for="homeCity">Город
-          <input class="quick-input" id="homeCity" type="text" list="cityList" autocomplete="off" placeholder="Любой">
-        </label>
-        <label class="quick-field" for="homeSlot">График работы
-          <select class="quick-input" id="homeSlot" required><option value="">Выбери</option></select>
-        </label>
-        <button class="btn quick-submit" type="submit">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
-          Найти вакансии
-        </button>
-      </form>
-
-      <div class="home-links">
-        <span>Вакансий в базе: <b id="statVac">764</b></span>
-        <a href="#podbor">Указать точный график и навыки</a>
+      <div class="hero-media">
+        <div class="hero-scene">
+          <img class="hero-photo" src="img/campus-hero.webp" alt="Студенты занимаются в читальном зале" width="1536" height="1024" fetchpriority="high">
+          <span class="hero-light" aria-hidden="true"></span>
+          <span class="hero-dust" aria-hidden="true"></span>
+        </div>
+        <button class="hero-motion" type="button" aria-label="Приостановить анимацию фона" title="Приостановить анимацию фона" hidden></button>
+        <div class="account-badge-stage">
+          <canvas class="account-badge-strap" aria-hidden="true"></canvas>
+          <span class="account-badge-anchor" aria-hidden="true"></span>
+          <div class="account-badge">
+            <span class="account-badge-clip" aria-hidden="true"></span>
+            <div class="account-badge-face">
+              <div class="account-badge-grip">
+                <span class="account-badge-seal" aria-hidden="true" data-badge-initials></span>
+                <div class="account-badge-identity">
+                  <strong class="account-badge-name" data-badge-name>Зарегистрируйтесь</strong>
+                  <span class="account-badge-role" data-badge-role hidden></span>
+                </div>
+              </div>
+              <a class="account-badge-link" data-badge-link href="#kabinet">Создать аккаунт</a>
+            </div>
+          </div>
+        </div>
+        <div class="hero-overlay">
+          <div class="hero-count"><b id="statVac">—</b><span>вакансий в каталоге</span></div>
+          <div class="hero-presets">
+            <button class="hero-preset" type="button" data-quick-slot="evening" aria-label="Найти вакансии после пар">
+              <span class="hero-preset-face"><span class="hero-preset-icon hero-clock" aria-hidden="true"></span>После пар</span>
+            </button>
+            <button class="hero-preset" type="button" data-quick-slot="weekend" aria-label="Найти вакансии на выходные">
+              <span class="hero-preset-face"><span class="hero-preset-icon hero-calendar" aria-hidden="true"></span>Выходные</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
     <div class="home-section">
-      <h2 class="block-title">Поиск работы и стажировки</h2>
+      <h2 class="block-title">Твой следующий шаг</h2>
       <div class="features">
         <a class="feature" href="#podbor">
-          <img src="img/barista.jpg" alt="" loading="lazy" width="1400" height="933">
+          <span class="feature-media"><img src="img/barista.jpg" alt="" loading="lazy" width="1400" height="933"></span>
           <div><h3>Работа под расписание пар</h3><p>Подбери смены с учётом города, свободных часов и опыта.</p><span class="more-link">Настроить подбор</span></div>
         </a>
         <a class="feature" href="#rezume">
-          <img src="img/resume.jpg" alt="" loading="lazy" width="1400" height="933">
+          <span class="feature-media"><img src="img/resume.jpg" alt="" loading="lazy" width="1400" height="933"></span>
           <div><h3>Первое резюме</h3><p>Добавь учёбу и навыки. Готовое резюме можно скачать в Word.</p><span class="more-link">Составить резюме</span></div>
         </a>
         <a class="feature" href="#stazhirovki">
-          <img src="img/team.jpg" alt="" loading="lazy" width="1400" height="933">
+          <span class="feature-media"><img src="img/team.jpg" alt="" loading="lazy" width="1400" height="933"></span>
           <div><h3>Стажировки и практика</h3><p>Посмотри требования компаний и подготовь письмо-заявку.</p><span class="more-link">Открыть стажировки</span></div>
         </a>
       </div>
@@ -399,7 +412,7 @@ details.exact { margin-top: var(--s4); border-top: 1px solid var(--line); paddin
   </div>
 
   <!-- ===== Вакансии ===== -->
-  <div class="panel" id="tab-vakansii" data-panel="vakansii" hidden>
+  <div class="panel wide" id="tab-vakansii" data-panel="vakansii" hidden>
     <div class="banner" style="--img:url('img/barista.jpg')">
       <p class="eyebrow">Вакансии</p>
       <h2>Работа под твоё расписание</h2>
@@ -411,7 +424,7 @@ details.exact { margin-top: var(--s4); border-top: 1px solid var(--line); paddin
       <div class="acts"><a class="btn btn-primary" href="#podbor">Перейти к подбору</a></div>
     </div>
     <section id="results" hidden>
-      <div class="res-head"><h2 id="resultsTitle" tabindex="-1">Подходят под твоё время</h2><button type="button" class="btn btn-ghost" id="editCond">Изменить условия</button></div>
+      <div class="res-head"><h2 id="resultsTitle" tabindex="-1">Подборка для тебя</h2><button type="button" class="btn btn-ghost" id="editCond">Изменить условия</button></div>
       <div class="summary" id="condSummary"></div>
       <div class="tools">
         <select id="sortBy" aria-label="Сортировка">
@@ -429,7 +442,7 @@ details.exact { margin-top: var(--s4); border-top: 1px solid var(--line); paddin
       </div>
       <div id="savedBox"></div>
       <div id="list"></div>
-      <p class="small">В базе <span id="vacTotal">—</span> вакансий без опыта: rabota.by, praca.by и gsz.gov.by (временная работа для студентов), собраны 14–16.11.2026. Перед откликом проверь, что вакансия ещё открыта.</p>
+      <p class="small">В каталоге <span id="vacTotal">—</span> вакансий с rabota.by, praca.by и gsz.gov.by. Перед откликом проверь, что вакансия ещё открыта.</p>
     </section>
   </div>
 
@@ -514,19 +527,42 @@ details.exact { margin-top: var(--s4); border-top: 1px solid var(--line); paddin
   </div>
 
   <!-- ===== Кабинет: вход, работодатели и работники, админка (база Supabase) ===== -->
-  <div class="panel" id="tab-kabinet" data-panel="kabinet" hidden>
-    <div class="banner" style="--img:url('img/barista.jpg')">
-      <p class="eyebrow">Кабинет</p>
-      <h2>Работодатели и студенты — напрямую</h2>
-      <p>Работодатель размещает вакансию, студент откликается, работодатель приглашает. Вход по почте и паролю.</p>
-    </div>
-    <div id="cabRoot"><p class="small" role="status">Загружаем…</p></div>
+  <div class="panel wide" id="tab-kabinet" data-panel="kabinet" hidden>
+    <div id="cabRoot"><p class="small" role="status">Загружаем кабинет…</p></div>
   </div>
   <div class="panel" id="tab-admin" data-panel="admin" hidden>
     <section><a href="#kabinet">← В кабинет</a></section>
     <div id="adminRoot"><p class="small" role="status">Проверяем доступ…</p></div>
   </div>
 </main>
+
+<template id="quickMatchTemplate">
+  <form class="quick-search" aria-label="Быстрый подбор вакансий">
+    <div class="quick-fields">
+      <label class="quick-field">Город
+        <input class="quick-input" name="city" type="text" list="cityList" autocomplete="off" placeholder="Любой город">
+      </label>
+      <label class="quick-field">Формат
+        <select class="quick-input" name="format">
+          <option value="any">Любой</option><option value="onsite">На месте</option><option value="remote">Удалённо</option>
+        </select>
+      </label>
+    </div>
+    <fieldset class="quick-times">
+      <legend>Когда удобно работать?</legend>
+      <div class="quick-presets"></div>
+    </fieldset>
+    <p class="quick-exact small" hidden></p>
+    <p class="err quick-error" role="alert"></p>
+    <div class="quick-actions">
+      <button class="btn quick-submit" type="submit">
+        Найти вакансии
+        <svg class="action-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+      </button>
+      <a class="quick-edit" href="#podbor">Дни, часы и навыки</a>
+    </div>
+  </form>
+</template>
 
 <div class="stickycta" id="stickyCta" hidden>
   <div class="in">
@@ -539,12 +575,10 @@ details.exact { margin-top: var(--s4); border-top: 1px solid var(--line); paddin
 // ---- Справочники ----
 const SLOTS = [
   { id: 'day', label: 'Будни днём' },
-  { id: 'evening', label: 'Будни вечером (после пар)', shortLabel: 'Будни, вечер' },
+  { id: 'evening', label: 'Будни вечером (после пар)' },
   { id: 'weekend', label: 'Выходные' },
   { id: 'night', label: 'Ночью' },
 ];
-const quickSlot = document.getElementById('homeSlot');
-SLOTS.forEach(({ id, label, shortLabel }) => quickSlot.add(new Option(shortLabel || label, id)));
 const SKILLS = [
   { id: 'talk', label: 'Общение с людьми' },
   { id: 'sales', label: 'Продажи' },
@@ -645,7 +679,7 @@ const VACANCIES = [
     skills: ['fit'], needs: [{ id: 'orders', label: 'не меньше 15 заказов в месяц', hard: false }] },
 ];
 
-// + 50 вакансий, собранных автоматически (файл vacancies-extra.js)
+// Вакансии из внешних источников
 VACANCIES.push(...(window.EXTRA_VACANCIES || []));
 document.getElementById('vacTotal').textContent = VACANCIES.length;
 document.getElementById('statVac').textContent = VACANCIES.length;
@@ -772,7 +806,7 @@ const norm = t => t.trim().toLowerCase().replace(/ё/g, 'е').replace(/^г\.?\s*
 const AREA = { 'Минск': 1002, 'Гомель': 1003, 'Могилёв': 1004, 'Витебск': 1005, 'Гродно': 1006, 'Брест': 1007 };
 const CITIES = [...new Set(VACANCIES.map(v => v.city))].sort();            // есть в нашей базе
 const ALL_CITIES = [...new Set(CITIES.concat(Object.keys(AREA)))].sort();  // + можно искать на rabota.by
-document.getElementById('cityList').innerHTML = ALL_CITIES.map(c => `<option value="${c}">`).join('');
+document.getElementById('cityList').innerHTML = ALL_CITIES.map(c => `<option value="${esc(c)}">`).join('');
 function cityCount(c) { return VACANCIES.filter(v => v.city === c).length; }
 const DEFAULT_CITY_HINT = ''; // список из 60 городов убран (дизайн v2): подсказки появляются при вводе
 document.getElementById('city').addEventListener('input', e => {
@@ -854,8 +888,9 @@ function matchVacancy(v, s) {
   if (s.cats.size && !s.cats.has(catOf(v))) return null;
   if (!v.remote && s.city !== 'any' && v.city !== s.city) return null;
   const slotHits = v.slots.filter(x => s.slots.has(x));
-  if (!slotHits.length) return null;            // не совпадает время
-  if (v.minShift > s.maxShift) return null;     // смена длиннее, чем студент может
+  if (v.slots.length && !slotHits.length) return null;
+  if (v.minShift !== null && v.minShift > s.maxShift) return null;
+  const timeUnconfirmed = !slotHits.length || v.minShift === null;
   const hay = v.title + ' ' + v.skills.map(k => labelOf(SKILLS, k)).join(' ');
   const skillHits = v.skills.filter(k => s.skills.has(k));
   const customHits = [...s.skills, ...s.jobs]
@@ -866,7 +901,7 @@ function matchVacancy(v, s) {
   const missingHard = v.needs.filter(n => n.hard && !satisfied(n));
   const softNotes = v.needs.filter(n => !n.hard && !satisfied(n));
   const score = (skillHits.length + customHits.length) * 2 + slotHits.length - missingHard.length * 10;
-  return { v, slotHits, skillHits, customHits, missingHard, softNotes, score };
+  return { v, slotHits, skillHits, customHits, missingHard, softNotes, score, timeUnconfirmed };
 }
 
 function esc(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
@@ -907,7 +942,11 @@ function employerMessage(v) {
 function card(m) {
   const v = m.v;
   const lines = [];
-  lines.push(`<li class="ok">время: ${m.slotHits.map(id => labelOf(SLOTS, id).toLowerCase()).join(', ')}${v.remote ? ' (удалённо)' : ''}</li>`);
+  if (m.slotHits.length) lines.push(`<li class="ok">время: ${m.slotHits.map(id => labelOf(SLOTS, id).toLowerCase()).join(', ')}${v.remote ? ' (удалённо)' : ''}</li>`);
+  if (m.timeUnconfirmed) {
+    const missingTime = m.slotHits.length ? 'длительность смены' : v.minShift === null ? 'время и длительность смены' : 'время смены';
+    lines.push(`<li class="warn">Уточни у работодателя ${missingTime}.</li>`);
+  }
   lines.push(`<li class="ok">график: ${esc(v.schedule)}</li>`);
   if (v.studentNote) lines.push(`<li class="ok">в вакансии: «${esc(v.studentNote)}»</li>`);
   if (v.phone) lines.push(`<li class="ok">телефон службы занятости: <span style="user-select:all">${esc(v.phone)}</span></li>`);
@@ -931,7 +970,9 @@ function vacActions(v) {
   const i = VACANCIES.indexOf(v);
   const saved = store.get('saved', []).includes(v.url);
   return `<div class="acts">
-    <a class="btn btn-primary" data-open href="${v.url}" target="_blank" rel="noopener">Открыть вакансию<span class="sr"> на сайте</span> ↗</a>
+    <a class="btn btn-primary" data-open href="${v.url}" target="_blank" rel="noopener">Открыть вакансию<span class="sr"> на сайте</span>
+      <svg class="action-arrow external-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M9 5h10v10"/></svg>
+    </a>
     <button type="button" class="btn btn-ghost" data-act="msg" data-i="${i}">Написать работодателю</button>
     <button type="button" class="btn btn-ghost" data-act="save" data-i="${i}" aria-pressed="${saved}">${saved ? '★ Сохранено' : '☆ Сохранить'}</button>
     <button type="button" class="btn btn-ghost" data-act="hide" data-i="${i}">Скрыть</button>
@@ -947,7 +988,7 @@ function renderSaved() {
   const saved = store.get('saved', []);
   const list = saved.map(u => VACANCIES.find(v => v.url === u)).filter(Boolean);
   document.getElementById('savedBox').innerHTML = list.length
-    ? `<details open><summary>Сохранённые (${list.length})</summary>${list.map(savedCard).join('')}</details>` : '';
+    ? `<details open><summary>Сохранённые (${list.length})</summary><div class="vac-list">${list.map(savedCard).join('')}</div></details>` : '';
 }
 
 // ---- Короткое сообщение после действия (с возможностью отменить) ----
@@ -1002,20 +1043,6 @@ function scrollToElement(element, block = 'start') {
   element.scrollIntoView({ behavior: motionPreference.matches ? 'auto' : 'smooth', block });
 }
 
-const hero = document.querySelector('.hero');
-const heroDepth = window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)');
-hero.addEventListener('pointermove', event => {
-  if (!heroDepth.matches || event.pointerType !== 'mouse') return;
-  const bounds = hero.getBoundingClientRect();
-  const x = (event.clientX - bounds.left) / bounds.width - .5;
-  const y = (event.clientY - bounds.top) / bounds.height - .5;
-  hero.style.setProperty('--photo-x', `${x * 15}px`);
-  hero.style.setProperty('--photo-y', `${y * 10}px`);
-  hero.style.setProperty('--photo-tilt', `${x * 2}deg`);
-});
-hero.addEventListener('pointerleave', () => {
-  ['--photo-x', '--photo-y', '--photo-tilt'].forEach(prop => hero.style.removeProperty(prop));
-});
 function needTime() {
   const st = document.getElementById('step1');
   st.classList.add('need');
@@ -1034,27 +1061,107 @@ function clearNeedTime() {
 
 document.getElementById('find').onclick = () => showVacancies(true);
 
-document.getElementById('quickSearch').addEventListener('submit', event => {
-  event.preventDefault();
-  const city = document.getElementById('city');
-  city.value = document.getElementById('homeCity').value.trim();
-  city.dispatchEvent(new Event('input', { bubbles: true }));
+function syncQuickMatch(form) {
+  const exact = customTime();
+  const slots = picked('slots');
+  form.elements.city.value = document.getElementById('city').value;
+  form.elements.format.value = document.getElementById('workFormat').value;
+  form.querySelectorAll('input[name="slot"]').forEach(input => { input.checked = slots.has(input.value); });
+  const note = form.querySelector('.quick-exact');
+  note.textContent = exact ? `По твоим точным часам: ${exact.text}` : '';
+  note.hidden = !exact;
+  form.querySelector('.quick-error').textContent = '';
+  delete form.dataset.slotsChanged;
+}
 
-  document.querySelectorAll('#slots .chip').forEach(chip => {
-    chip.setAttribute('aria-pressed', String(chip.dataset.id === quickSlot.value));
+function mountQuickMatch(container) {
+  const form = document.getElementById('quickMatchTemplate').content.firstElementChild.cloneNode(true);
+  const labels = { day: 'Днём', evening: 'После пар', weekend: 'Выходные', night: 'Ночью' };
+  const presets = form.querySelector('.quick-presets');
+  for (const { id } of SLOTS) {
+    const label = document.createElement('label');
+    label.className = 'quick-preset';
+    label.innerHTML = `<input type="checkbox" name="slot" value="${id}"><span>${labels[id]}</span>`;
+    presets.append(label);
+  }
+  syncQuickMatch(form);
+  const error = form.querySelector('.quick-error');
+  presets.addEventListener('change', () => {
+    form.dataset.slotsChanged = 'true';
+    form.querySelector('.quick-exact').hidden = true;
+    error.textContent = '';
   });
-  // A quick time slot replaces any exact time previously set in the form.
-  document.querySelectorAll('#days .chip[aria-pressed="true"]').forEach(chip => {
-    chip.setAttribute('aria-pressed', 'false');
+  function applyQuickMatch(slots) {
+    const city = document.getElementById('city');
+    city.value = form.elements.city.value.trim();
+    document.getElementById('workFormat').value = form.elements.format.value;
+    document.querySelectorAll('#slots .chip').forEach(chip => {
+      chip.setAttribute('aria-pressed', String(slots.includes(chip.dataset.id)));
+    });
+    if (form.dataset.slotsChanged) {
+      document.querySelectorAll('#days .chip[aria-pressed="true"]').forEach(chip => chip.setAttribute('aria-pressed', 'false'));
+      document.getElementById('tFrom').value = '';
+      document.getElementById('tTo').value = '';
+      document.getElementById('exactBox').open = false;
+    }
+    city.dispatchEvent(new Event('input', { bubbles: true }));
+    clearNeedTime();
+    updateTimeHint();
+    updateFindCount();
+    store.set('draft', captureForm());
+    markDirty();
+  }
+  const selectedSlots = () => new FormData(form).getAll('slot');
+  form.querySelector('.quick-edit').addEventListener('click', event => {
+    if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) applyQuickMatch(selectedSlots());
   });
-  document.getElementById('tFrom').value = '';
-  document.getElementById('tTo').value = '';
-  document.getElementById('exactBox').open = false;
-  updateTimeHint();
-  updateFindCount();
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const slots = selectedSlots();
+    const exact = form.dataset.slotsChanged ? null : customTime();
+    if (!slots.length && !exact?.slots.size) {
+      error.textContent = 'Выбери время, когда тебе удобно работать.';
+      presets.querySelector('input').focus();
+      return;
+    }
+    applyQuickMatch(slots);
+    if (showVacancies(true) >= 0) document.getElementById('resultsTitle').focus({ preventScroll: true });
+  });
+  container.append(form);
+  return form;
+}
 
-  if (showVacancies(true) >= 0) document.getElementById('resultsTitle').focus({ preventScroll: true });
-});
+function mountHeroMotion(form) {
+  const media = document.querySelector('.hero-media');
+  const motion = media.querySelector('.hero-motion');
+  function updateMotionButton() {
+    const label = media.hasAttribute('data-paused') ? 'Возобновить анимацию фона' : 'Приостановить анимацию фона';
+    motion.setAttribute('aria-label', label);
+    motion.title = label;
+  }
+  media.toggleAttribute('data-paused', store.get('heroMotionPaused', false));
+  updateMotionButton();
+  motion.hidden = false;
+  motion.addEventListener('click', () => {
+    store.set('heroMotionPaused', media.toggleAttribute('data-paused'));
+    updateMotionButton();
+  });
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      media.toggleAttribute('data-offscreen', !entry.isIntersecting);
+    });
+    observer.observe(media);
+  }
+  const slots = form.querySelectorAll('input[name="slot"]');
+  for (const button of media.querySelectorAll('[data-quick-slot]')) {
+    button.addEventListener('click', () => {
+      const slot = [...slots].find(input => input.value === button.dataset.quickSlot);
+      for (const input of slots) input.checked = input === slot;
+      slot.dispatchEvent(new Event('change', { bubbles: true }));
+      form.requestSubmit();
+    });
+  }
+}
 
 // Страницы с вакансиями (просьба из теста): по 10 / 20 / 50 или все сразу
 let vacPage = 1;
@@ -1075,7 +1182,7 @@ function pagerHtml(page, pages, from, to, total) {
   </nav><p class="small pg-info">Показаны ${from}–${to} из ${total}</p>`;
 }
 
-function showVacancies(scroll, keepPage) {
+function showVacancies(scroll, keepPage, animateCards = !keepPage) {
   if (!keepPage) vacPage = 1;
   const s = readStudent();
   if (!s.slots.size) { needTime(); return -1; }
@@ -1085,16 +1192,20 @@ function showVacancies(scroll, keepPage) {
   const sortBy = document.getElementById('sortBy').value;
   const cmp = {
     match: (a, b) => b.score - a.score,
-    short: (a, b) => a.v.minShift - b.v.minShift || b.score - a.score,
+    short: (a, b) => (a.v.minShift ?? Infinity) - (b.v.minShift ?? Infinity) || b.score - a.score,
     student: (a, b) => (b.v.studentNote ? 1 : 0) - (a.v.studentNote ? 1 : 0) || b.score - a.score,
   }[sortBy];
   const all = VACANCIES.filter(v => !hidden.has(v.url) && (!onlyStudents || v.studentNote))
-    .map(v => matchVacancy(v, s)).filter(Boolean).sort(cmp);
+    .map(v => matchVacancy(v, s)).filter(Boolean)
+    .sort((a, b) => Number(a.timeUnconfirmed) - Number(b.timeUnconfirmed) || cmp(a, b));
   const fit = all.filter(m => !m.missingHard.length);
   const almost = all.filter(m => m.missingHard.length);
   renderSaved();
   renderSummary(s);
-  let html = `<p class="count"><span class="bignum">${fit.length}</span> подходят из ${VACANCIES.length}${onlyStudents ? ' · только где пишут про студентов' : ''}</p>`;
+  const confirmed = fit.filter(m => !m.timeUnconfirmed).length;
+  const toConfirm = fit.length - confirmed;
+  let html = `<p class="count"><span class="bignum">${confirmed}</span> подходят из ${VACANCIES.length}${onlyStudents ? ' · только где пишут про студентов' : ''}</p>`;
+  if (toConfirm) html += `<p class="small">Ещё ${toConfirm} · нужно уточнить график</p>`;
   if (hidden.size) html += `<p class="small">Скрыто вакансий: ${hidden.size}. <button type="button" class="btn btn-ghost" data-act="unhide">Показать скрытые</button></p>`;
   if (s.city !== 'any' && !CITIES.includes(s.city)) {
     html += `<p class="small">В городе «${esc(s.city)}» пока нет вакансий в нашей базе — показаны только удалённые. Больше вакансий — по ссылкам на rabota.by ниже.</p>`;
@@ -1105,10 +1216,10 @@ function showVacancies(scroll, keepPage) {
   const from = (vacPage - 1) * size;
   const shown = fit.slice(from, from + size);
   if (fit.length && pages > 1) html += `<p class="small pg-info">Страница ${vacPage} из ${pages} · показаны ${from + 1}–${from + shown.length} из ${fit.length}</p>`;
-  html += fit.length ? shown.map(card).join('') + pagerHtml(vacPage, pages, from + 1, from + shown.length, fit.length)
+  html += fit.length ? `<div class="vac-list${animateCards ? ' vac-list-enter' : ''}">${shown.map(card).join('')}</div>` + pagerHtml(vacPage, pages, from + 1, from + shown.length, fit.length)
     : emptyState(s);
   if (almost.length) {
-    html += `<details><summary>Ещё ${almost.length} подходят по времени, но нужно то, чего ты не отметил</summary>${almost.map(card).join('')}</details>`;
+    html += `<details><summary>Ещё ${almost.length} · есть дополнительные требования</summary><div class="vac-list">${almost.map(card).join('')}</div></details>`;
   }
   const where = s.city === 'any' || !AREA[s.city] ? 'по всей Беларуси' : esc(s.city);
   const chipsOf = L => `<div class="chips">${L.map(([t, u]) => `<a class="chip" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} →</a>`).join('')}</div>`;
@@ -1161,7 +1272,7 @@ document.getElementById('results').addEventListener('click', e => {
   const b = e.target.closest('[data-page]');
   if (!b || b.disabled) return;
   vacPage = Number(b.dataset.page);
-  showVacancies(false, true);
+  showVacancies(false, true, true);
   scrollToElement(document.getElementById('results'));
 });
 pageSizeSel.addEventListener('change', () => { store.set('pageSize', Number(pageSizeSel.value)); showVacancies(false); });
@@ -1368,6 +1479,8 @@ function showTab(tab, scrollTo) {
   curTab = tab;
   document.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== tab; });
   document.querySelectorAll('.tabs a').forEach(a => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  document.querySelectorAll(`[data-panel="${tab}"] .quick-search`).forEach(syncQuickMatch);
+  if (tab === 'vakansii' && document.getElementById('results').hidden && readStudent().slots.size) showVacancies(false);
   document.documentElement.scrollTop = scrollTo || 0;
   // резюме подтягивает навыки, отмеченные во вкладке «Подбор»
   if (tab === 'rezume' && !document.getElementById('resumeBox').hidden && document.getElementById('name').value.trim()) renderResume();
@@ -1387,6 +1500,7 @@ function fromAddress() {
 window.addEventListener('popstate', fromAddress);
 window.addEventListener('hashchange', fromAddress);
 document.addEventListener('click', e => {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
   const a = e.target.closest('a[href^="#"]');
   if (!a) return;
   const t = a.getAttribute('href').slice(1);
@@ -1438,6 +1552,8 @@ PROFILE_IDS.forEach(id => document.getElementById(id).addEventListener('input', 
 <script src="internships.js"></script>
 <script src="profiles.js"></script>
 <script>
+mountHeroMotion(mountQuickMatch(document.querySelector('#tab-home [data-quick-mount]')));
+if (curTab === 'vakansii' && readStudent().slots.size) showVacancies(false);
 new MutationObserver(syncExact).observe(document.getElementById('days'), { attributes: true, subtree: true, attributeFilter: ['aria-pressed'] });
 ['tFrom', 'tTo'].forEach(id => document.getElementById(id).addEventListener('change', syncExact));
 // анкета из списка или из файла подставляет время без событий — проверяем после её загрузки
@@ -1446,6 +1562,8 @@ syncExact();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="supabase-config.js"></script>
+<script src="candidate-resumes.js"></script>
 <script src="kabinet.js"></script>
+<script src="account-badge.js"></script>
 </body>
 </html>

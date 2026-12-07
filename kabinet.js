@@ -5,7 +5,33 @@
   const root = document.getElementById('cabRoot');
   const adminRoot = document.getElementById('adminRoot');
   const authBtn = document.getElementById('authBtn');
+  const badgeName = document.querySelector('[data-badge-name]');
+  const badgeInitials = document.querySelector('[data-badge-initials]');
+  const badgeRole = document.querySelector('[data-badge-role]');
+  const badgeLink = document.querySelector('[data-badge-link]');
+  authBtn.addEventListener('click', event => openCabinet(event, 'login'));
+  badgeLink?.addEventListener('click', event => openCabinet(event, 'register'));
+  function openCabinet(event, mode) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (!user) {
+      const email = val('aEmail');
+      if (mode !== authMode || !root.querySelector('#authForm')) {
+        authMode = mode;
+        if (root.querySelector('.auth-body')) renderAuthForm(email);
+        else renderGuest();
+      }
+    }
+    go('kabinet');
+    const title = root.querySelector(user ? '.profile-card h2' : '#authFormTitle');
+    if (title) {
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+      title.closest('section').scrollIntoView({ block: matchMedia('(max-width: 720px)').matches ? 'start' : 'nearest' });
+    }
+  }
   const ROLE = { seeker: 'Ищу работу', employer: 'Работодатель', admin: 'Админ' };
+  const BADGE_ROLE = { ...ROLE, seeker: 'Соискатель', admin: 'Администратор' };
   const APP_ST = { new: ['Новый', 'b-mute'], invited: ['Приглашён', 'b-ok'], rejected: ['Отказ', 'b-bad'] };
   const DEMO_COMPANY = 'Учебные вакансии';
   const DEMO_JOBS = [
@@ -19,16 +45,7 @@
   const val = id => ((document.getElementById(id) || {}).value || '').trim();
   let sb = null, user = null, me = null, authMode = 'login', busy = false;
   let renderVersion = 0;
-
-  if (!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY || !window.supabase) {
-    root.innerHTML = `<section class="empty big"><h3>База ещё не подключена</h3>
-      <p class="small">Вход и кабинеты заработают, когда в файл <b>supabase-config.js</b> впишут адрес проекта Supabase и публичный ключ.
-      ${window.SUPABASE_URL && !window.supabase ? 'Сейчас не загрузилась библиотека Supabase — проверь интернет.' : ''}</p></section>`;
-    authBtn.onclick = () => go('kabinet');
-    adminRoot.textContent = 'Для входа в админку необходимо подключить Supabase.';
-    return;
-  }
-  sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+  const arrow = '<svg class="action-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>';
 
   const RU_ERR = [
     [/invalid login credentials/i, 'Неверная почта или пароль'],
@@ -49,11 +66,22 @@
     finally { busy = false; }
   }
 
+  if (!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY || !window.supabase) {
+    renderGuest();
+    adminRoot.textContent = 'Подключение к сервису аккаунтов недоступно.';
+    return;
+  }
+  sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+  renderGuest();
+
   // ---------- состояние входа ----------
   sb.auth.onAuthStateChange((_ev, session) => {
     const was = user && user.id;
     user = session ? session.user : null;
-    if ((user && user.id) !== was) setTimeout(load, 0);   // не вызываем базу внутри обработчика (рекомендация Supabase)
+    if ((user && user.id) !== was) {
+      updateBadge();
+      setTimeout(load, 0);
+    }
   });
   sb.auth.getSession().then(({ data, error }) => {
     if (error) toast(ruErr(error));
@@ -70,12 +98,13 @@
 
   async function load() {
     const version = ++renderVersion;
+    const userId = user?.id;
     adminRoot.textContent = 'Проверяем доступ…';
     me = null;
     if (user) {
       authMode = 'login';   // после выхода покажем «Вход», а не «Регистрацию»
-      const { data, error } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
-      if (version !== renderVersion) return;
+      const { data, error } = await sb.from('profiles').select('*').eq('id', userId).maybeSingle();
+      if (version !== renderVersion || user?.id !== userId) return;
       if (error) toast(ruErr(error));
       me = data;
     }
@@ -83,7 +112,22 @@
   }
   function updateHeader() {
     authBtn.textContent = me ? (me.full_name || me.email || 'Кабинет').split(' ')[0] + (me.role === 'admin' ? ' · админ' : '') : 'Войти';
-    authBtn.onclick = () => go('kabinet');
+    updateBadge();
+  }
+
+  function updateBadge() {
+    if (!badgeLink) return;
+    const profile = user && me?.id === user.id ? me : null;
+    const names = [profile?.full_name, user?.user_metadata?.full_name];
+    const name = names.find(value => typeof value === 'string' && value.trim())?.trim();
+    badgeName.textContent = user ? name || 'Мой профиль' : 'Зарегистрируйтесь';
+    badgeInitials.textContent = user && name
+      ? name.split(/\s+/u).slice(0, 2).map(word => Array.from(word)[0]).join('').toLocaleUpperCase('ru')
+      : '';
+    const role = profile?.role;
+    badgeRole.textContent = Object.hasOwn(BADGE_ROLE, role) ? BADGE_ROLE[role] : '';
+    badgeRole.hidden = !badgeRole.textContent;
+    badgeLink.textContent = user ? 'Открыть профиль' : 'Создать аккаунт';
   }
 
   // ---------- отрисовка ----------
@@ -93,14 +137,30 @@
     if (!user) return renderGuest();
     if (!me) { root.innerHTML = `<section class="empty big"><h3>Не удалось загрузить профиль</h3><div class="acts"><button type="button" class="btn btn-primary" data-act="reload">Повторить</button></div>${logoutBtn()}</section>`; return; }
     if (me.blocked) { root.innerHTML = `<section class="empty big"><h3>Аккаунт заблокирован</h3><p class="small">Напиши администратору платформы.</p>${logoutBtn()}</section>`; return; }
-    root.innerHTML = `<p class="small" role="status">Загружаем…</p>`;
     const role = me.role;
+    if (role === 'seeker') {
+      const currentSearch = root.querySelector('.quick-search');
+      root.innerHTML = `<div class="cabinet-entry">${searchCard(true)}${profileCard()}</div>
+        ${candidateResumeMarkup()}
+        <div data-seeker-jobs><p class="small" role="status">Загружаем вакансии и отклики…</p></div>`;
+      const searchHost = root.querySelector('[data-quick-mount]');
+      if (currentSearch) searchHost.append(currentSearch);
+      else mountQuickMatch(searchHost);
+      mountCandidateResume(root.querySelector('[data-candidate-resume]'), sb, me.id);
+      const parts = await Promise.all([jobsForSeeker(), myApplications()]);
+      if (version === renderVersion) {
+        root.querySelector('[data-seeker-jobs]').innerHTML = parts.join('');
+        root.querySelector('[data-act="myApplications"]').disabled = false;
+      }
+      return;
+    }
+    root.innerHTML = `<p class="small" role="status">Загружаем…</p>`;
     const parts = [profileCard()];
-    if (role === 'seeker') parts.push(...await Promise.all([jobsForSeeker(), myApplications()]));
-    if (role === 'employer') parts.push(newJobForm(), await myJobs());
+    if (role === 'employer') parts.push(candidateDirectoryMarkup(), newJobForm(), await myJobs());
     if (version !== renderVersion) return;
     if (role === 'admin') parts.push('<section><a class="btn btn-primary" href="#admin">Админка платформы</a></section>');
     root.innerHTML = parts.join('');
+    if (role === 'employer') mountCandidateDirectory(root.querySelector('.candidate-directory'), sb);
     if (role === 'admin') {
       adminRoot.textContent = 'Загружаем данные платформы…';
       const panel = await adminPanel();
@@ -109,13 +169,44 @@
   }
   const logoutBtn = () => `<div class="acts" style="justify-content:center"><button type="button" class="btn btn-ghost" data-act="logout">Выйти</button></div>`;
 
-  async function renderGuest() {
-    const version = ++renderVersion;
+  function searchCard(signedIn) {
+    return `<section class="cabinet-search" aria-labelledby="cabinetSearchTitle">
+      <div class="cabinet-cover">
+        <p class="cabinet-kicker">${signedIn ? 'Кабинет студента' : 'Подбор под расписание'}</p>
+        <h1 id="cabinetSearchTitle">${signedIn && me.full_name ? `${e(me.full_name.trim().split(/\s+/)[0])}, подберём подработку?` : 'Найди подработку под себя'}</h1>
+        <p>Выбери город и свободные часы. Навыки и точные дни можно добавить в анкете.</p>
+      </div>
+      <div class="cabinet-quick" data-quick-mount></div>
+    </section>`;
+  }
+
+  function renderGuest() {
+    if (root.querySelector('.cabinet-entry.guest')) return;
+    root.innerHTML = `<div class="cabinet-entry guest">${searchCard(false)}
+      <section class="auth" aria-labelledby="authFormTitle">
+        <div class="auth-body"></div>
+      </section></div><div id="publicJobs"></div>`;
+    mountQuickMatch(root.querySelector('[data-quick-mount]'));
+    renderAuthForm();
+    const jobHost = root.querySelector('#publicJobs');
+    if (sb) publicJobs().then(jobs => {
+      if (jobHost.isConnected) jobHost.innerHTML = jobs;
+    });
+  }
+
+  function renderAuthForm(email = '', focusHeading = false) {
+    const host = root.querySelector('.auth-body');
+    if (!sb) {
+      host.innerHTML = `<h2 id="authFormTitle" tabindex="-1">Вход в кабинет</h2>
+        <p class="auth-intro">Сервис аккаунтов сейчас недоступен. Подбор из каталога работает без входа.</p>`;
+      return;
+    }
     const reg = authMode === 'register';
-    root.innerHTML = `<section class="auth">
-      <div class="seg" role="tablist" aria-label="Вход или регистрация">
-        <button type="button" role="tab" aria-selected="${!reg}" data-act="mode" data-mode="login">Вход</button>
-        <button type="button" role="tab" aria-selected="${reg}" data-act="mode" data-mode="register">Регистрация</button>
+    host.innerHTML = `<h2 id="authFormTitle" tabindex="-1">${reg ? 'Создать аккаунт' : 'Войти в кабинет'}</h2>
+      <p class="auth-intro">${reg ? 'Выбери роль, чтобы откликаться или размещать вакансии.' : 'Войди, чтобы откликаться на вакансии и следить за ответами.'}</p>
+      <div class="seg" role="group" aria-label="Способ входа">
+        <button type="button" aria-pressed="${!reg}" data-act="mode" data-mode="login">Вход</button>
+        <button type="button" aria-pressed="${reg}" data-act="mode" data-mode="register">Регистрация</button>
       </div>
       <form id="authForm" novalidate>
         ${reg ? `<fieldset class="who"><legend class="f">Кто ты?</legend>
@@ -124,22 +215,24 @@
         </fieldset>
         <label class="f" for="aName">Имя и фамилия</label><input type="text" id="aName" autocomplete="name" required>
         <div id="aCompanyBox" hidden><label class="f" for="aCompany">Компания</label><input type="text" id="aCompany" autocomplete="organization" placeholder="например: Кофейня «Зерно»"></div>` : ''}
-        <label class="f" for="aEmail">Почта</label><input type="email" id="aEmail" autocomplete="email" required>
+        <label class="f" for="aEmail">Почта</label><input type="email" id="aEmail" autocomplete="email" value="${e(email)}" required>
         <label class="f" for="aPass">Пароль <span class="hint">${reg ? '(минимум 6 символов)' : ''}</span></label>
-        <input type="password" id="aPass" autocomplete="${reg ? 'new-password' : 'current-password'}" minlength="6" required>
+        <div class="password-field">
+          <input type="password" id="aPass" autocomplete="${reg ? 'new-password' : 'current-password'}" minlength="6" required>
+          <button type="button" class="password-toggle" data-act="password" aria-controls="aPass">Показать</button>
+        </div>
         <p class="err" id="aErr" role="alert"></p>
-        <button class="main" type="submit">${reg ? 'Зарегистрироваться' : 'Войти'}</button>
-      </form>
-    </section><div id="publicJobs"></div>`;
-    const jobs = await publicJobs();
-    if (version === renderVersion) root.querySelector('#publicJobs').innerHTML = jobs;
+        <button class="main" type="submit"><span>${reg ? 'Зарегистрироваться' : 'Войти'}</span>${arrow}</button>
+      </form>`;
+    if (focusHeading) host.querySelector('#authFormTitle').focus({ preventScroll: true });
   }
 
   function profileCard() {
     const emp = me.role === 'employer';
-    return `<section>
-      <div class="res-head"><h2>${e(me.full_name || 'Мой профиль')}</h2><span class="badge b-ok">${ROLE[me.role]}</span></div>
+    return `<section class="profile-card">
+      <div class="res-head"><h2>${me.role === 'seeker' ? 'Мой профиль' : e(me.full_name || 'Мой профиль')}</h2><span class="badge b-ok">${ROLE[me.role]}</span></div>
       <p class="small" style="margin:0">${e(me.email || '')}</p>
+      ${me.role === 'seeker' ? '<div class="profile-links"><button type="button" class="btn btn-secondary" data-act="candidateResume">Резюме для работодателей</button><button type="button" class="btn btn-secondary" data-act="myApplications" disabled>Мои отклики</button><a href="#rezume" class="btn btn-ghost">Конструктор резюме</a></div>' : ''}
       <details${me.full_name ? '' : ' open'}><summary>Изменить профиль</summary>
         <div class="row">
           <div><label class="f" for="pName">Имя и фамилия</label><input type="text" id="pName" value="${e(me.full_name)}"></div>
@@ -196,8 +289,8 @@
 
   async function myApplications() {
     const { data, error } = await sb.from('applications').select('id, status, created_at, message, jobs(title, company, city)').eq('seeker_id', me.id).order('created_at', { ascending: false });
-    if (error) return `<section><p class="err">${e(ruErr(error))}</p></section>`;
-    return `<section><h2>Мои отклики <span class="hint">(${data.length})</span></h2>
+    if (error) return `<section id="myApplications" tabindex="-1"><h2>Мои отклики</h2><p class="err">${e(ruErr(error))}</p></section>`;
+    return `<section id="myApplications" tabindex="-1"><h2>Мои отклики <span class="hint">(${data.length})</span></h2>
       ${data.length ? data.map(a => `<div class="vac">
         <div class="top"><h3>${e(a.jobs ? a.jobs.title : 'Вакансия удалена')}</h3><span class="badge ${APP_ST[a.status][1]}">${APP_ST[a.status][0]}</span></div>
         <p class="meta">${e([a.jobs && a.jobs.company, a.jobs && a.jobs.city].filter(Boolean).join(' · '))} · отклик ${date(a.created_at)}</p>
@@ -316,24 +409,46 @@
   root.addEventListener('submit', async ev => {
     ev.preventDefault();
     if (ev.target.id === 'authForm') {
+      const form = ev.target;
+      if (form.getAttribute('aria-busy') === 'true') return;
       const err = document.getElementById('aErr'); err.textContent = '';
       const email = val('aEmail'), password = document.getElementById('aPass').value;
-      if (!/^\S+@\S+\.\S+$/.test(email)) { err.textContent = 'Впиши почту, например name@mail.ru'; return; }
-      if (password.length < 6) { err.textContent = 'Пароль — минимум 6 символов'; return; }
-      if (authMode === 'login') {
-        const r = await sb.auth.signInWithPassword({ email, password });
-        if (r.error) err.textContent = ruErr(r.error);
+      if (!/^\S+@\S+\.\S+$/.test(email)) { err.textContent = 'Впиши почту, например name@mail.ru'; form.querySelector('#aEmail').focus(); return; }
+      if (password.length < 6) { err.textContent = 'Пароль должен содержать минимум 6 символов'; form.querySelector('#aPass').focus(); return; }
+      const reg = authMode === 'register';
+      const role = form.querySelector('input[name=role]:checked')?.value || 'seeker';
+      if (reg && !val('aName')) { err.textContent = 'Впиши имя и фамилию'; form.querySelector('#aName').focus(); return; }
+      if (reg && role === 'employer' && !val('aCompany')) {
+        err.textContent = 'Впиши название компании';
+        form.querySelector('#aCompany').focus();
         return;
       }
-      const role = (root.querySelector('input[name=role]:checked') || {}).value || 'seeker';
-      if (!val('aName')) { err.textContent = 'Впиши имя и фамилию'; return; }
-      if (role === 'employer' && !val('aCompany')) { err.textContent = 'Впиши название компании'; return; }
-      const r = await sb.auth.signUp({ email, password, options: {
-        data: { role, full_name: val('aName'), company: role === 'employer' ? val('aCompany') : '' },
-        emailRedirectTo: /^https?:/.test(location.protocol) ? location.origin + location.pathname + '?auth-confirm=1' : undefined } });
-      if (r.error) { err.textContent = ruErr(r.error); return; }
-      if (!r.data.session) {
-        root.querySelector('.auth').innerHTML = `<div class="empty big"><h3>Проверь почту</h3><p class="small">Мы отправили письмо на <b>${e(email)}</b>. Нажми в нём ссылку — и сразу попадёшь в кабинет.</p></div>`;
+      const submit = form.querySelector('button[type=submit]');
+      const caption = submit.querySelector('span');
+      const originalCaption = caption.textContent;
+      form.setAttribute('aria-busy', 'true');
+      submit.disabled = true;
+      caption.textContent = reg ? 'Создаём аккаунт…' : 'Входим…';
+      try {
+        const r = reg
+          ? await sb.auth.signUp({ email, password, options: {
+              data: { role, full_name: val('aName'), company: role === 'employer' ? val('aCompany') : '' },
+              emailRedirectTo: /^https?:/.test(location.protocol) ? location.origin + location.pathname + '?auth-confirm=1' : undefined } })
+          : await sb.auth.signInWithPassword({ email, password });
+        if (r.error) throw r.error;
+        if (reg && !r.data.session && form.isConnected) {
+          const host = root.querySelector('.auth-body');
+          host.innerHTML = `<h2 id="authFormTitle" tabindex="-1">Проверь почту</h2>
+            <p class="auth-intro">Мы отправили письмо на <b>${e(email)}</b>. Открой ссылку из письма, чтобы подтвердить аккаунт.</p>
+            <button type="button" class="btn btn-ghost" data-act="mode" data-mode="login" data-email="${e(email)}">Вернуться ко входу</button>`;
+          host.querySelector('#authFormTitle').focus({ preventScroll: true });
+        }
+      } catch (error) {
+        err.textContent = ruErr(error);
+      } finally {
+        form.removeAttribute('aria-busy');
+        submit.disabled = false;
+        caption.textContent = originalCaption;
       }
     }
     if (ev.target.id === 'jobForm') {
@@ -349,7 +464,32 @@
     const b = ev.target.closest('[data-act]');
     if (!b || b.tagName === 'SELECT') return;
     const id = b.dataset.id, act = b.dataset.act;
-    if (act === 'mode') { authMode = b.dataset.mode; renderGuest(); return; }
+    if (act === 'mode') {
+      if (b.getAttribute('aria-pressed') === 'true' || root.querySelector('#authForm[aria-busy=true]')) return;
+      const email = b.dataset.email || val('aEmail');
+      authMode = b.dataset.mode;
+      renderAuthForm(email, true);
+      return;
+    }
+    if (act === 'password') {
+      const field = root.querySelector('#aPass');
+      const show = field.type === 'password';
+      field.type = show ? 'text' : 'password';
+      b.textContent = show ? 'Скрыть' : 'Показать';
+      return;
+    }
+    if (act === 'myApplications') {
+      const section = document.getElementById('myApplications');
+      section.focus({ preventScroll: true });
+      scrollToElement(section);
+      return;
+    }
+    if (act === 'candidateResume') {
+      const title = document.getElementById('candidateResumeTitle');
+      title.focus({ preventScroll: true });
+      scrollToElement(title);
+      return;
+    }
     if (act === 'logout') { await run(() => sb.auth.signOut(), 'Ты вышел(ла) из аккаунта'); return; }
     if (act === 'reload') { load(); return; }
     if (act === 'addDemoJobs' && me?.role === 'admin' && !me.blocked && !busy) {
